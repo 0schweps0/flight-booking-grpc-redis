@@ -14,5 +14,6 @@ COPY flight-service/alembic ./alembic
 COPY flight-service/app ./app
 
 ENV PYTHONPATH=/app:/app/generated
+ENV PYTHONUNBUFFERED=1
 
 CMD ["sh", "-c", "alembic upgrade head && python -m app.server"]
