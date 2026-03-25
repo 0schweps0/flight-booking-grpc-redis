@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
   booking-db:
     image: postgres:16
@@ -12,6 +10,11 @@ services:
       - "5433:5432"
     volumes:
       - booking_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U booking_user -d booking_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   flight-db:
     image: postgres:16
@@ -24,6 +27,11 @@ services:
       - "5434:5432"
     volumes:
       - flight_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flight_user -d flight_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   redis:
     image: redis:7
@@ -39,8 +47,10 @@ services:
     env_file:
       - .env
     depends_on:
-      - flight-db
-      - redis
+      flight-db:
+        condition: service_healthy
+      redis:
+        condition: service_started
     ports:
       - "50051:50051"
 
@@ -52,8 +62,10 @@ services:
     env_file:
       - .env
     depends_on:
-      - booking-db
-      - flight-service
+      booking-db:
+        condition: service_healthy
+      flight-service:
+        condition: service_started
     ports:
       - "8080:8080"
 

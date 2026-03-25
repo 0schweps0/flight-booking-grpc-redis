@@ -7,16 +7,13 @@ from sqlalchemy.orm import Session
 
 import flight_pb2
 
-from app.db import Base, engine, get_db
+from app.db import get_db
 from app.grpc_client import get_stub, grpc_to_dict_flight
 from app.models import Booking, BookingStatus
 from app.schemas import BookingResponse, CreateBookingRequest
 
 app = FastAPI(title="Booking Service")
 
-# Временный стартовый вариант.
-# Позже заменим на Alembic migrations.
-Base.metadata.create_all(bind=engine)
 
 
 @app.get("/health")

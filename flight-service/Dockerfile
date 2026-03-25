@@ -9,8 +9,10 @@ COPY proto ./proto
 RUN mkdir -p generated
 RUN python -m grpc_tools.protoc -I./proto --python_out=./generated --grpc_python_out=./generated ./proto/flight.proto
 
+COPY flight-service/alembic.ini ./alembic.ini
+COPY flight-service/alembic ./alembic
 COPY flight-service/app ./app
 
 ENV PYTHONPATH=/app:/app/generated
 
-CMD ["python", "-m", "app.server"]
+CMD ["sh", "-c", "alembic upgrade head && python -m app.server"]
